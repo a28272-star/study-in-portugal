@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study in Portugal - Professional</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+body { background: #f4f6f8; color: #333; }
+header { background: #0b3c5d; color: white; padding: 50px 20px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+header h1 { font-size: 3rem; margin-bottom: 10px; }
+header p { font-size: 1.2rem; opacity: 0.9; }
+.container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+.login-box {
+  max-width: 400px;
+  margin: 30px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+.login-box h2 { text-align: center; margin-bottom: 20px; color: #0b3c5d; }
+select, input[type='text'], input[type='email'], input[type='password'] {
+  width: 100%;
+  padding: 15px;
+  font-size: 1rem;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  margin-bottom: 15px;
+}
+button {
+  width: 100%;
+  padding: 12px;
+  background: #0b3c5d;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+button:hover { background: #095073; }
+.hidden { display: none; }
+.form-box {
+  max-width: 700px;
+  margin: 30px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+.form-box h2 { text-align: center; margin-bottom: 20px; color: #0b3c5d; }
+textarea {
+  width: 100%;
+  padding: 15px;
+  font-size: 1rem;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  margin-bottom: 15px;
+  resize: none;
+}
+.universities { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 20px; }
+.card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 12px 25px rgba(0,0,0,0.1); transition: transform 0.4s, box-shadow 0.4s; }
+.card:hover { transform: translateY(-8px); box-shadow: 0 20px 35px rgba(0,0,0,0.15); }
+.card img { width: 100%; height: 200px; object-fit: cover; }
+.card-content { padding: 25px; }
+.card-content h3 { margin-bottom: 10px; color: #0b3c5d; }
+.location, .address { color: #666; font-size: 0.95rem; margin-bottom: 5px; }
+.courses { font-size: 0.95rem; margin: 10px 0; }
+.description { font-size: 0.9rem; color: #555; line-height: 1.4; }
+.maps-button { margin-top: 10px; display: inline-block; background: #0b3c5d; color: white; padding: 8px 12px; border-radius: 8px; text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Study in Portugal</h1>
+  <p>Discover top universities, courses, and locations across Portugal</p>
+</header>
+
+
+<div class="form-box" id="profileForm">
+  <h2>Student Profile</h2>
+  <input type="text" id="school" placeholder="Your School Name">
+  <input type="text" id="interest" placeholder="Your Area of Interest">
+  <textarea id="goal" rows="4" placeholder="Your Professional Goal"></textarea>
+  <button onclick="continueToSite()">Continue</button>
+</div>
+
+<div class="container hidden" id="mainContent">
+  <input type="text" id="searchInput" placeholder="Search universities by name or city...">
+  <select id="fieldSelect">
+    <option value="">Select your field of study</option>
+    <option value="technology">Technology</option>
+    <option value="medicine">Medicine</option>
+    <option value="engineering">Engineering</option>
+    <option value="law">Law</option>
+    <option value="economics">Economics</option>
+    <option value="arts">Arts</option>
+  </select>
+  <div class="universities" id="universities"></div>
+</div>
+
+<script>
+const universities = [
+  {
+    name: "University of Porto",
+    city: "Porto",
+    address: "Praça Gomes Teixeira, 4099-002 Porto",
+    fields: ["technology","engineering","medicine","economics"],
+    courses: [
+      { name: "Computer Science", url: "https://www.up.pt" },
+      { name: "Engineering", url: "https://www.up.pt" },
+      { name: "Medicine", url: "https://www.up.pt" }
+    ],
+    description: "Top university with strong research.",
+    image: "https://picsum.photos/seed/porto/800/500"
+  },
+  {
+    name: "University of Lisbon",
+    city: "Lisbon",
+    address: "Alameda da Universidade, 1649-004 Lisboa",
+    fields: ["technology","law","medicine","arts"],
+    courses: [
+      { name: "Law", url: "https://www.ulisboa.pt" },
+      { name: "Medicine", url: "https://www.ulisboa.pt" },
+      { name: "Architecture", url: "https://www.ulisboa.pt" }
+    ],
+    description: "Largest university in Portugal.",
+    image: "https://picsum.photos/seed/lisbon/800/500"
+  },
+  {
+    name: "University of Coimbra",
+    city: "Coimbra",
+    address: "Paço das Escolas, 3004-531 Coimbra",
+    fields: ["law","medicine","arts"],
+    courses: [
+      { name: "Law", url: "https://www.uc.pt" },
+      { name: "Medicine", url: "https://www.uc.pt" }
+    ],
+    description: "Historic university.",
+    image: "https://picsum.photos/seed/coimbra/800/500"
+  }
+];
+
+const fieldSelect = document.getElementById('fieldSelect');
+const universitiesDiv = document.getElementById('universities');
+const searchInput = document.getElementById('searchInput');
+
+function showUniversities(list) {
+  universitiesDiv.innerHTML = '';
+
+  list.forEach(u => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(u.address)}`;
+
+    const coursesHTML = u.courses.map(c =>
+      `<a href="${c.url}" target="_blank">${c.name}</a>`
+    ).join(' | ');
+
+    card.innerHTML = `
+      <img src="${u.image}" alt="${u.name}" onerror="this.src='https://via.placeholder.com/300x200'">
+      <div class="card-content">
+        <h3>${u.name}</h3>
+        <div class="location">📍 ${u.city}</div>
+        <div class="address">🏠 ${u.address}</div>
+        <div class="courses"><strong>Courses:</strong> ${coursesHTML}</div>
+        <div class="description">${u.description}</div>
+        <a href="${mapLink}" target="_blank" class="maps-button">View on Google Maps</a>
+      </div>
+    `;
+
+    universitiesDiv.appendChild(card);
+  });
+}
+
+function filterUniversities() {
+  const field = fieldSelect.value;
+  const search = searchInput.value.toLowerCase();
+
+  const filtered = universities.filter(u => {
+    const matchesField = field ? u.fields.includes(field) : true;
+    const matchesSearch = u.name.toLowerCase().includes(search) || u.city.toLowerCase().includes(search);
+    return matchesField && matchesSearch;
+  });
+
+  showUniversities(filtered);
+}
+
+function continueToSite() {
+  const school = document.getElementById('school').value;
+  const interest = document.getElementById('interest').value.toLowerCase();
+  const goal = document.getElementById('goal').value;
+
+  if(!school || !interest || !goal) {
+    alert('Please complete all profile fields!');
+    return;
+  }
+
+  const recommended = universities.filter(u =>
+    u.fields.includes(interest)
+  );
+
+  document.getElementById('profileForm').classList.add('hidden');
+  document.getElementById('mainContent').classList.remove('hidden');
+
+  if(recommended.length > 0) {
+    showUniversities(recommended);
+  } else {
+    showUniversities(universities);
+  }
+}
+
+fieldSelect.addEventListener('change', filterUniversities);
+searchInput.addEventListener('input', filterUniversities);
+
+showUniversities(universities);
+</script>
+</body>
+</html>
